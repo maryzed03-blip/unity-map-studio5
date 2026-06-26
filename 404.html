@@ -1,0 +1,34 @@
+# =============================================================================
+# Apache .htaccess for the static SPA build of Unity Map Studio.
+# Ανέβασε αυτό το αρχείο μαζί με το index.html στον φάκελο της εφαρμογής.
+# Upload this file alongside index.html into the app folder on your host.
+# =============================================================================
+
+# Ενεργοποίηση κανόνων ανακατεύθυνσης / Enable URL rewriting.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Αν το αρχείο/φάκελος υπάρχει πραγματικά (π.χ. /assets/app.js, /favicon.ico)
+  # τότε σερβίρισέ το όπως είναι.
+  # If the requested file or directory exists on disk (e.g. hashed JS/CSS,
+  # images, favicon), serve it directly without rewriting.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Διαφορετικά, στείλε όλα τα URLs στο index.html ώστε ο TanStack Router
+  # (client-side routing) να αναλάβει διαδρομές όπως /lobby, /project/<id>,
+  # /live/<id>, /auth, /settings — ακόμη και σε direct load / refresh.
+  # Otherwise, rewrite every URL to index.html so the client-side router can
+  # resolve routes like /lobby, /project/<id>, /live/<id>, /auth, /settings
+  # on direct load / refresh.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Σημείωση: Αν ο πάροχος hosting δεν επιτρέπει .htaccess (AllowOverride None),
+# οι παραπάνω κανόνες αγνοούνται. Σε αυτή την περίπτωση επικοινώνησε με την
+# υποστήριξη του host. Ως εφεδρεία υπάρχει και το 404.html που στέλνει τον
+# χρήστη στο index.html.
+# Note: If the host disables .htaccess overrides (AllowOverride None) these
+# rules are silently ignored. Contact the hosting provider in that case. As a
+# fallback, 404.html redirects users back into index.html.
